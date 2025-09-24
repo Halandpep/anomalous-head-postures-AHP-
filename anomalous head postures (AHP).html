@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Ocular Motility Disorders Study Table</title>
+    <style>
+        /* General Styling & Root Variables */
+        :root {
+            --primary-bg: #f0f4f8;
+            --secondary-bg: #ffffff;
+            --header-bg: #e1e8f0;
+            --table-border: #d0d8e0;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --accent-color: #3b82f6;
+            --ai-accent-color: #8b5cf6;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+
+            /* Condition Categories */
+            --cranial-nerve-palsy: #4A90E2;
+            --restrictive-disorder: #E24A4A;
+            --pattern-strabismus: #4AE24A;
+            --developmental-condition: #E2A04A;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', 'Arial', 'Helvetica', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Main Container */
+        .table-container {
+            max-width: 1400px;
+            margin: auto;
+            background-color: var(--secondary-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            overflow: hidden;
+        }
+
+        /* Header & Controls */
+        .controls-header {
+            padding: 1.5rem;
+            background-color: var(--header-bg);
+            border-bottom: 1px solid var(--table-border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .controls-header h1 {
+            font-size: 1.5rem;
+            margin: 0;
+            flex-grow: 1;
+            white-space: nowrap;
+        }
+
+        .search-bar {
+            padding: 0.75rem;
+            border: 1px solid var(--table-border);
+            border-radius: 8px;
+            font-size: 1rem;
+            min-width: 250px;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.4);
+        }
+        
+        .control-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+        }
+        
+        .btn.secondary {
+            background-color: #64748b;
+        }
+        
+        .btn.secondary:hover {
+            background-color: #475569;
+        }
+
+        .btn.ai-btn-header {
+            background-color: var(--ai-accent-color);
+        }
+
+        .btn.ai-btn-header:hover {
+             background-color: #7c3aed;
+        }
+        
+        .btn.active {
+            background-color: #1d4ed8;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .btn.ai-btn-header.active {
+            background-color: #6d28d9;
+        }
+
+        /* Table Wrapper for Scrolling */
+        .table-wrapper {
+            overflow-x: auto;
+            padding: 0 1.5rem 1.5rem 1.5rem;
+        }
+
+        /* Main Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--table-border);
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            background-color: var(--secondary-bg);
+            z-index: 10;
+        }
+
+        th {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th .sort-icon {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            vertical-align: middle;
+            margin-left: 0.5rem;
+            opacity: 0.5;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        
+        th.sorted .sort-icon {
+            opacity: 1;
+        }
+        
+        th.sorted.asc .sort-icon {
+            transform: rotate(0deg);
+        }
+
+        th.sorted.desc .sort-icon {
+            transform: rotate(180deg);
+        }
+
+        tbody tr {
+            transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+            cursor: pointer;
+            border-left: 5px solid transparent; /* For category color */
+        }
+        
+        tbody tr.data-row:hover {
+            background-color: #f8fafc;
+            transform: scale(1.01);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            position: relative;
+            z-index: 5;
+        }
+        
+        /* Category Color Coding */
+        tr[data-category="cranial-nerve-palsy"] { border-left-color: var(--cranial-nerve-palsy); }
+        tr[data-category="restrictive-disorder"] { border-left-color: var(--restrictive-disorder); }
+        tr[data-category="pattern-strabismus"] { border-left-color: var(--pattern-strabismus); }
+        tr[data-category="developmental-condition"] { border-left-color: var(--developmental-condition); }
+
+        .mastered-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        /* OSCE Mode */
+        .osce-mode .diagnostic-signs-col {
+            background-color: #e2e8f0;
+            color: transparent;
+            text-shadow: 0 0 8px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .osce-mode tr:hover .diagnostic-signs-col {
+            background-color: #f1f5f9;
+            color: var(--text-primary);
+            text-shadow: none;
+        }
+        
+        /* Column Toggling */
+        .hide-purpose .purpose-col,
+        .hide-signs .diagnostic-signs-col,
+        .hide-ai .ai-tools-col {
+            display: none;
+        }
+
+        .ai-tools-col {
+            text-align: center !important;
+        }
+        .ai-tools-col .ai-btn {
+            background-color: var(--ai-accent-color);
+            font-size: 0.8rem;
+            padding: 0.4rem 0.8rem;
+            margin: 0.2rem;
+        }
+        .ai-tools-col .ai-btn:hover {
+            background-color: #7c3aed;
+        }
+        
+        /* Modal Styling (Flashcard & AI) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0s 0.3s;
+        }
+
+        .modal-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-content {
+            background-color: var(--secondary-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal-overlay.visible .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--table-border);
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .modal-body .field {
+            margin-bottom: 1rem;
+        }
+        .modal-body .field strong {
+            display: block;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .modal-body pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            background-color: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+        }
+
+        /* Loader */
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--ai-accent-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Print Styles */
+        @media print {
+            body { padding: 0; background-color: white; color: black; }
+            .controls-header, .control-buttons, .mastered-col, .ai-tools-col { display: none; }
+            .table-container { box-shadow: none; border-radius: 0; }
+            .table-wrapper { overflow: visible; padding: 0; }
+            th, td { padding: 8px; font-size: 10pt; border: 1px solid #ccc; }
+            tbody tr { border-left: 3px solid #ccc; }
+            tr[data-category="cranial-nerve-palsy"] { border-left-color: #4A90E2 !important; }
+            tr[data-category="restrictive-disorder"] { border-left-color: #E24A4A !important; }
+            tr[data-category="pattern-strabismus"] { border-left-color: #4AE24A !important; }
+            tr[data-category="developmental-condition"] { border-left-color: #E2A04A !important; }
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 1024px) {
+            .controls-header { flex-direction: column; align-items: stretch; }
+            .search-bar { width: 100%; box-sizing: border-box; }
+        }
+        
+        @media (max-width: 768px) {
+            body { padding: 0.5rem; }
+            .controls-header, .table-wrapper { padding: 1rem; }
+            .btn { padding: 0.5rem 0.75rem; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body class="hide-ai">
+    
+    <div class="table-container">
+        <!-- Search/Filter controls -->
+        <header class="controls-header">
+            <h1>Ocular Motility Disorders Study Table</h1>
+            <input type="text" id="searchBar" class="search-bar" placeholder="Filter by condition, posture, signs...">
+            <div class="control-buttons">
+                <button class="btn secondary" id="toggleSignsBtn" title="Toggle Diagnostic Signs column">Hide Signs</button>
+                <button class="btn secondary" id="togglePurposeBtn" title="Toggle Purpose/Mechanism column">Hide Purpose</button>
+                <button class="btn" id="osceModeBtn" title="Hide signs until hover">OSCE Mode</button>
+                <button class="btn ai-btn-header" id="toggleAIBtn" title="Toggle AI Tools Column">Show AI Tools</button>
+                <button class="btn" id="printBtn" title="Print or save as PDF">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"/><path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2H5zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4V3zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2H5zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3h8z"/></svg>
+                    Print
+                </button>
+            </div>
+        </header>
+
+        <!-- Interactive table -->
+        <div class="table-wrapper">
+            <table>
+                <thead id="tableHeader">
+                    <tr>
+                        <th class="mastered-col">Mastered</th>
+                        <th data-sort="condition" class="sortable">Condition</th>
+                        <th data-sort="posture" class="sortable head-posture-col">Anomalous Head Posture</th>
+                        <th data-sort="purpose" class="sortable purpose-col">Purpose / Mechanism</th>
+                        <th data-sort="signs" class="sortable diagnostic-signs-col">Key Diagnostic Signs</th>
+                        <th class="ai-tools-col">AI Tools</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Flashcard Modal -->
+    <div class="modal-overlay" id="flashcardModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="flashcardTitle"></h2>
+                <button class="modal-close" data-close-modal="flashcardModal">&times;</button>
+            </div>
+            <div class="modal-body" id="flashcardContent"></div>
+        </div>
+    </div>
+
+    <!-- AI Modal -->
+    <div class="modal-overlay" id="aiModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="aiTitle"></h2>
+                <button class="modal-close" data-close-modal="aiModal">&times;</button>
+            </div>
+            <div class="modal-body" id="aiContent"></div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const studyData = [
+            { id: 1, condition: 'Right Superior Oblique Palsy', category: 'cranial-nerve-palsy', posture: 'Left Tilt / Left Turn / Chin Down', purpose: 'Eliminate cyclovertical diplopia', signs: 'Hypertropia worsens on right tilt (Positive Bielschowsky/3-Step Test)' },
+            { id: 2, condition: 'Left Lateral Rectus Palsy', category: 'cranial-nerve-palsy', posture: 'Left Face Turn', purpose: 'Eliminate horizontal diplopia', signs: 'Incomitant esotropia, abduction deficit, slow saccades' },
+            { id: 3, condition: 'Right Oculomotor Nerve Palsy', category: 'cranial-nerve-palsy', posture: 'Left Face Turn (if diplopia present)', purpose: 'Avoid diplopia / Center visual field', signs: '"Down and out" globe, ptosis, pupil involvement (aneurysm)' },
+            { id: 4, condition: 'Duane Syndrome Type I (Left)', category: 'developmental-condition', posture: 'Left Face Turn', purpose: 'Achieve fusion', signs: 'Globe retraction and fissure narrowing on adduction' },
+            { id: 5, condition: 'Duane Syndrome Type II (Left)', category: 'developmental-condition', posture: 'Right Face Turn', purpose: 'Achieve fusion', signs: 'Globe retraction and limited adduction' },
+            { id: 6, condition: 'Brown Syndrome (Right)', category: 'restrictive-disorder', posture: 'Chin Up / Left Face Turn', purpose: 'Avoid restriction / Diplopia in upgaze', signs: 'Limited elevation in adduction, positive forced ductions' },
+            { id: 7, condition: 'Thyroid Eye Disease (IR restriction)', category: 'restrictive-disorder', posture: 'Chin Up', purpose: 'Avoid diplopia from hypotropia', signs: 'Proptosis, lid retraction, positive forced ductions, lagophthalmos' },
+            { id: 8, condition: 'A-Pattern Esotropia', category: 'pattern-strabismus', posture: 'Chin Down', purpose: 'Achieve fusion in upgaze', signs: 'Convergence increases in downgaze; often Superior Oblique overaction' },
+            { id: 9, condition: 'V-Pattern Exotropia', category: 'pattern-strabismus', posture: 'Chin Down', purpose: 'Achieve fusion in upgaze', signs: 'Divergence increases in downgaze; often Inferior Oblique overaction' },
+            { id: 10, condition: 'Infantile Esotropia', category: 'developmental-condition', posture: 'Face Turn (Right or Left)', purpose: 'Facilitate cross-fixation', signs: 'Large-angle ET, apparent abduction deficit, DVD/IOOA' },
+            { id: 11, condition: 'Dissociated Vertical Deviation (DVD)', category: 'developmental-condition', posture: 'Contralateral Head Tilt (variable)', purpose: 'Improve motor control of deviation', signs: 'Slow upward/excyclotorsional drift of non-fixating eye; violates Hering\'s law' },
+            { id: 12, condition: 'Nystagmus (Null in Right Gaze)', category: 'developmental-condition', posture: 'Left Face Turn', purpose: 'Improve visual acuity (dampen nystagmus)', signs: 'Nystagmus waveform changes with gaze; finds null point' },
+        ];
+
+        // --- DOM ELEMENTS ---
+        const tableBody = document.getElementById('tableBody');
+        const searchBar = document.getElementById('searchBar');
+        const tableHeader = document.getElementById('tableHeader');
+        const toggleSignsBtn = document.getElementById('toggleSignsBtn');
+        const togglePurposeBtn = document.getElementById('togglePurposeBtn');
+        const toggleAIBtn = document.getElementById('toggleAIBtn');
+        const osceModeBtn = document.getElementById('osceModeBtn');
+        const printBtn = document.getElementById('printBtn');
+        
+        const flashcardModal = document.getElementById('flashcardModal');
+        const flashcardTitle = document.getElementById('flashcardTitle');
+        const flashcardContent = document.getElementById('flashcardContent');
+
+        const aiModal = document.getElementById('aiModal');
+        const aiTitle = document.getElementById('aiTitle');
+        const aiContent = document.getElementById('aiContent');
+
+        // --- STATE ---
+        let sortState = { key: 'condition', order: 'asc' };
+        let masteredState = JSON.parse(localStorage.getItem('masteredOcularDisorders')) || {};
+
+        // --- FUNCTIONS ---
+        function renderTable(data) {
+            tableBody.innerHTML = '';
+            if (data.length === 0) {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 6;
+                cell.textContent = 'No matching results found.';
+                cell.style.textAlign = 'center';
+                row.appendChild(cell);
+                tableBody.appendChild(row);
+                return;
+            }
+            data.forEach(item => {
+                const isMastered = masteredState[item.id] || false;
+                const row = document.createElement('tr');
+                row.className = 'data-row';
+                row.dataset.id = item.id;
+                row.dataset.category = item.category;
+
+                row.innerHTML = `
+                    <td class="mastered-col" onclick="event.stopPropagation();">
+                        <input type="checkbox" class="mastered-checkbox" data-id="${item.id}" ${isMastered ? 'checked' : ''}>
+                    </td>
+                    <td>${item.condition}</td>
+                    <td class="head-posture-col">${item.posture}</td>
+                    <td class="purpose-col">${item.purpose}</td>
+                    <td class="diagnostic-signs-col">${item.signs}</td>
+                    <td class="ai-tools-col">
+                        <button class="btn ai-btn" data-action="explain" data-id="${item.id}">✨ Explain Simply</button>
+                        <button class="btn ai-btn" data-action="vignette" data-id="${item.id}">✨ Create Vignette</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        function openModal(modalId, title, content) {
+            const modal = document.getElementById(modalId);
+            const titleEl = modal.querySelector('.modal-title');
+            const contentEl = modal.querySelector('.modal-body');
+            
+            titleEl.textContent = title;
+            contentEl.innerHTML = content;
+            modal.classList.add('visible');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('visible');
+        }
+
+        async function callGeminiAPI(prompt, systemInstruction) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+
+            let response;
+            let result;
+            let attempts = 0;
+            const maxAttempts = 5;
+
+            while (attempts < maxAttempts) {
+                try {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        result = await response.json();
+                        const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (text) {
+                            return text;
+                        } else {
+                            throw new Error('Invalid response structure from API.');
+                        }
+                    } else if (response.status === 429 || response.status >= 500) {
+                        // Throttling or server error, retry with backoff
+                        attempts++;
+                        if (attempts >= maxAttempts) {
+                             throw new Error(`API request failed after ${maxAttempts} attempts with status: ${response.status}`);
+                        }
+                        const delay = Math.pow(2, attempts) * 1000 + Math.random() * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    } else {
+                        // Other client-side error
+                         throw new Error(`API request failed with status: ${response.status}`);
+                    }
+                } catch (error) {
+                    if (attempts >= maxAttempts) {
+                        console.error('Gemini API call failed:', error);
+                        return `Error: Could not fetch response from the AI model. Please check the console for details.`;
+                    }
+                    attempts++;
+                }
+            }
+        }
+
+        async function handleAIButtonClick(action, itemId) {
+            const item = studyData.find(d => d.id == itemId);
+            if (!item) return;
+
+            let prompt, systemInstruction, title;
+
+            if (action === 'explain') {
+                title = `Simplified Explanation: ${item.condition}`;
+                systemInstruction = "You are a helpful medical educator. Your role is to explain complex ophthalmology concepts in simple, easy-to-understand terms for a patient. Avoid jargon and focus on what the patient would experience or see. Keep responses to one or two short paragraphs.";
+                prompt = `Explain the condition "${item.condition}" in simple terms.`;
+            } else if (action === 'vignette') {
+                title = `Clinical Vignette: ${item.condition}`;
+                systemInstruction = "You are a medical exam question writer for ophthalmology boards. Create a classic clinical vignette based on the provided information. The vignette should be a short paragraph describing a patient presentation, followed by a multiple-choice question with 4 options. The correct answer must be the condition provided. Clearly mark the correct answer with '(Correct)'.";
+                prompt = `Create a clinical vignette and multiple-choice question for:
+                - Condition: ${item.condition}
+                - Key Features: Patient presents with ${item.posture} to cope with symptoms. Examination reveals ${item.signs}.`;
+            }
+
+            openModal('aiModal', title, '<div class="loader"></div>');
+            
+            const aiResponse = await callGeminiAPI(prompt, systemInstruction);
+            const formattedResponse = `<pre>${aiResponse}</pre>`;
+            
+            // Check if modal is still open before updating
+            if(document.getElementById('aiModal').classList.contains('visible')) {
+                openModal('aiModal', title, formattedResponse);
+            }
+        }
+
+        function processAndRender() {
+            const searchTerm = searchBar.value.toLowerCase();
+            let filteredData = studyData.filter(item => 
+                item.condition.toLowerCase().includes(searchTerm) ||
+                item.posture.toLowerCase().includes(searchTerm) ||
+                item.signs.toLowerCase().includes(searchTerm)
+            );
+
+            filteredData.sort((a, b) => {
+                const valA = a[sortState.key].toLowerCase();
+                const valB = b[sortState.key].toLowerCase();
+                if (valA < valB) return sortState.order === 'asc' ? -1 : 1;
+                if (valA > valB) return sortState.order === 'asc' ? 1 : -1;
+                return 0;
+            });
+            renderTable(filteredData);
+        }
+
+        function updateSortIcons() {
+            document.querySelectorAll('#tableHeader th.sortable').forEach(th => {
+                th.classList.remove('sorted', 'asc', 'desc');
+                if (th.querySelector('.sort-icon')) {
+                    th.querySelector('.sort-icon').style.transform = '';
+                }
+                if (th.dataset.sort === sortState.key) {
+                    th.classList.add('sorted', sortState.order);
+                    if (th.querySelector('.sort-icon')) {
+                        th.querySelector('.sort-icon').style.transform = sortState.order === 'desc' ? 'rotate(180deg)' : 'rotate(0deg)';
+                    }
+                }
+            });
+        }
+        
+        // --- EVENT LISTENERS ---
+        searchBar.addEventListener('input', processAndRender);
+        tableHeader.addEventListener('click', (e) => {
+            const th = e.target.closest('th.sortable');
+            if (!th) return;
+            
+            const key = th.dataset.sort;
+            if (sortState.key === key) {
+                sortState.order = sortState.order === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortState.key = key;
+                sortState.order = 'asc';
+            }
+            updateSortIcons();
+            processAndRender();
+        });
+
+        tableBody.addEventListener('click', (e) => {
+             const row = e.target.closest('tr.data-row');
+             const aiButton = e.target.closest('.ai-btn');
+
+             if (aiButton) {
+                e.stopPropagation();
+                const action = aiButton.dataset.action;
+                const id = aiButton.dataset.id;
+                handleAIButtonClick(action, id);
+             } else if (row) {
+                 const item = studyData.find(d => d.id == row.dataset.id);
+                 if (item) {
+                     const content = `<div class="field"><strong>Anomalous Head Posture:</strong> ${item.posture}</div><div class="field"><strong>Purpose / Mechanism:</strong> ${item.purpose}</div><div class="field"><strong>Key Diagnostic Signs:</strong> ${item.signs}</div>`;
+                     openModal('flashcardModal', item.condition, content);
+                 }
+             }
+        });
+        
+        toggleSignsBtn.addEventListener('click', () => { document.body.classList.toggle('hide-signs'); toggleSignsBtn.classList.toggle('active'); });
+        togglePurposeBtn.addEventListener('click', () => { document.body.classList.toggle('hide-purpose'); togglePurposeBtn.classList.toggle('active'); });
+        toggleAIBtn.addEventListener('click', () => { 
+            document.body.classList.toggle('hide-ai'); 
+            toggleAIBtn.classList.toggle('active');
+            toggleAIBtn.textContent = document.body.classList.contains('hide-ai') ? 'Show AI Tools' : 'Hide AI Tools';
+        });
+        osceModeBtn.addEventListener('click', () => { document.querySelector('.table-container').classList.toggle('osce-mode'); osceModeBtn.classList.toggle('active'); });
+        printBtn.addEventListener('click', () => window.print());
+        
+        tableBody.addEventListener('change', (e) => {
+            if (e.target.classList.contains('mastered-checkbox')) {
+                masteredState[e.target.dataset.id] = e.target.checked;
+                localStorage.setItem('masteredOcularDisorders', JSON.stringify(masteredState));
+            }
+        });
+
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal || e.target.closest('.modal-close')) {
+                    closeModal(modal.id);
+                }
+            });
+        });
+        
+        // --- INITIALIZATION ---
+        document.querySelectorAll('#tableHeader th.sortable').forEach(th => {
+            th.innerHTML += `<svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L7.5 2.707V14.5a.5.5 0 0 0 .5.5z"/></svg>`;
+        });
+        
+        updateSortIcons();
+        processAndRender();
+    });
+    </script>
+</body>
+</html>
+
+
